@@ -100,23 +100,23 @@ class BVH:
         return hit
 
     def _leaf_occlude(self, act, O, D, tmaxarr, hit, tris, eps):
-        Oa = O[act]
+        Oa = O[act]                       # (K,3)
         Da = D[act]
+        tm = tmaxarr[act]
         for t in tris:
             p0 = self.p0[t]
             e1 = self.e1[t]
             e2 = self.e2[t]
-            pv = np.cross(Da, e2)
-            det = pv @ e1
-            if abs(det) < 1e-12:
-                continue
-            invdet = 1.0 / det
+            pv = np.cross(Da, e2)         # (K,3)
+            det = pv @ e1                 # (K,)
+            ok = np.abs(det) >= 1e-12
+            invdet = np.where(ok, 1.0 / np.where(ok, det, 1.0), 0.0)
             tv = Oa - p0
             u = np.einsum("ij,ij->i", tv, pv) * invdet
-            qv = np.cross(tv, e1)
+            qv = np.cross(tv, e1)         # (K,3)
             v = np.einsum("ij,ij->i", Da, qv) * invdet
             tt = (qv @ e2) * invdet
-            inside = (u >= -1e-7) & (v >= -1e-7) & (u + v <= 1 + 1e-7)
-            blocked = inside & (tt > eps) & (tt < tmaxarr[act])
+            inside = ok & (u >= -1e-7) & (v >= -1e-7) & (u + v <= 1 + 1e-7)
+            blocked = inside & (tt > eps) & (tt < tm)
             if blocked.any():
                 hit[act[blocked]] = True
