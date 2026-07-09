@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.pyc
+*.pyo
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# build / caches
+build/
+dist/
+*.log
+
+# large assets / downloads (regenerated at runtime)
+assets/*.hdr
+assets/*.exr
+data/
+
+# OS
+.DS_Store
+Thumbs.db
